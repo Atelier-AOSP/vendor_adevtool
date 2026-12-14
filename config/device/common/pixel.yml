@@ -8,7 +8,6 @@ includes:
   - replacement_modules.yml
   - sepolicy-inclusion.yml
   - sepolicy-exclusion.yml
-  - synthetic-overlays.yml
   - sysconfig-exclusion.yml
   - sysconfig-inclusion.yml
   - sysprop-exclusion.yml
@@ -19,3 +18,4 @@ device:
   build_id: CP4A.261205.008.B2
   vendor: google_devices
   has_cellular: true
+  stock_build_prop_overrides: true

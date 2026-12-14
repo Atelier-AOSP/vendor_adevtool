@@ -6,11 +6,6 @@ includes:
   - common/gen7pixel.yml
 
 filters:
-  overlay_files:
-    prefix:
-      # DockSetup itself is not shipped
-      - DockSetup__auto_generated_rro_
-
   overlay_inclusions:
     match:
       - android:bool/config_isDesktopModeDevOptionSupported = true
@@ -18,20 +13,9 @@ filters:
       - com.android.systemui:dimen/config_ambientDarkModeThreshold = 0.4
       - com.android.systemui:dimen/config_ambientLightModeThreshold = 0.8
       - com.android.systemui:string/config_lowLightDreamComponent = com.android.systemui/com.android.systemui.lowlightclock.LowLightClockDreamService
-  overlay_keys:
-    match:
-      - com.android.systemui:array/quick_settings_large_tiles_default_split = wifi;bt;dnd;custom(com.google.android.gms/.nearby.sharing.SharingTileService)
-      - com.android.systemui:string/quick_settings_tiles_default_split = wifi,bt,dnd,custom(com.google.android.gms/.nearby.sharing.SharingTileService),cast,controls,airplane,rotation,battery,night,mictoggle,cameratoggle
 
 sysprop_exclusions:
-  - ro.build.characteristics = tablet # TODO consider changing PRODUCT_CHARACTERISTICS := tablet,nosdcard to tablet instead
-
-sysconfig_exclusions:
-  - |-
-    <component-override package="com.android.systemui">
-      <component class=".dreams.DreamOverlayService" enabled="true"/>
-      <component class="com.google.android.systemui.lowlightclock.LowLightClockDreamService" enabled="true"/>
-    </component-override>
+  - ro.build.characteristics = tablet # set by PRODUCT_CHARACTERISTICS
 
 sysconfig_inclusions:
   - |-

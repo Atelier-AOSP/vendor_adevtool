@@ -1,12 +1,4 @@
-kernel_cmdline_exclusions:
-  - binder.impl=rust
-  - dyndbg="func alloc_contig_dump_pages +p"
-  - init_on_alloc=0
-  - init_on_free=1
-  - kasan=off
-  - rodata=noalias
-  - rodata=off
-  - rodata=on
+kernel_cmdline_exclusions: []
 kernel_cmdline_inclusions:
   - android_arch_task_struct_size=512
   - android_arch_task_struct_size=784
@@ -45,6 +37,7 @@ kernel_cmdline_inclusions:
   - rcupdate.rcu_expedited=1
   - rcutree.enable_rcu_lazy
   - regmap-goog-spmi.load_sequential=1
+  - rodata=on
   - s2mpg12-regulator.load_sequential=1
   - samsung_dma_heap.gcma_skip_heaps=gcma_camera_internal
   - samsung_iommu_v9.load_sequential=1

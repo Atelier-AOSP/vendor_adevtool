@@ -64,10 +64,6 @@ filters:
       - system/lib64/logd_flags_c_lib.so
       - system/lib64/mediametricsservice-aidl-V1-cpp.so
 
-  overlay_keys:
-    match:
-      - com.android.systemui:array/config_pluginAllowlist = com.android.systemui;com.android.systemui.plugin.globalactions.wallet;com.android.systemui.clocks;com.android.systemui.clocks.debug;com.android.systemui.clocks.bignum;com.android.systemui.clocks.calligraphy;com.android.systemui.clocks.flex;com.android.systemui.clocks.growth;com.android.systemui.clocks.handwritten;com.android.systemui.clocks.inflate;com.android.systemui.clocks.metro;com.android.systemui.clocks.numoverlap;com.android.systemui.clocks.weather
-
 sysprop_exclusions:
   - persist.pcc.audit_mode.max_log_file_size_kb = 10240
   - persist.pcc.audit_mode.max_log_files = 10

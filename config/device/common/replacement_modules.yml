@@ -39,18 +39,21 @@ replacement_module_exclusions:
   - android.hardware.biometrics.common-V3-ndk.vendor # hardware/interfaces/biometrics/common/aidl | vendor/lib64/android.hardware.biometrics.common-V3-ndk.so
   - android.hardware.biometrics.fingerprint-V3-ndk.vendor # hardware/interfaces/biometrics/fingerprint/aidl | vendor/lib64/android.hardware.biometrics.fingerprint-V3-ndk.so
   - android.hardware.bluetooth-V1-ndk.vendor # hardware/interfaces/bluetooth/aidl | vendor/lib64/android.hardware.bluetooth-V1-ndk.so
+  - android.hardware.bluetooth.audio-impl # hardware/interfaces/bluetooth/audio/aidl/default | vendor/etc/vintf/manifest/bluetooth_audio.xml,vendor/lib64/android.hardware.bluetooth.audio-impl.so
   - android.hardware.bluetooth.audio-V5-ndk.vendor # hardware/interfaces/bluetooth/audio/aidl | vendor/lib64/android.hardware.bluetooth.audio-V5-ndk.so
   - android.hardware.bluetooth.audio-V6-ndk.vendor # hardware/interfaces/bluetooth/audio/aidl | vendor/lib64/android.hardware.bluetooth.audio-V6-ndk.so
   - android.hardware.bluetooth.audio@2.0.vendor # hardware/interfaces/bluetooth/audio/2.0 | vendor/lib64/android.hardware.bluetooth.audio@2.0.so
   - android.hardware.bluetooth.audio@2.1.vendor # hardware/interfaces/bluetooth/audio/2.1 | vendor/lib64/android.hardware.bluetooth.audio@2.1.so
   - android.hardware.bluetooth.finder-V1-ndk.vendor # hardware/interfaces/bluetooth/finder/aidl | vendor/lib64/android.hardware.bluetooth.finder-V1-ndk.so
   - android.hardware.bluetooth.lmp_event-V1-ndk.vendor # hardware/interfaces/bluetooth/lmp_event/aidl | vendor/lib64/android.hardware.bluetooth.lmp_event-V1-ndk.so
+  - android.hardware.bluetooth.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.bluetooth.prebuilt.xml
   - android.hardware.bluetooth.ranging-V1-ndk.vendor # hardware/interfaces/bluetooth/ranging/aidl | vendor/lib64/android.hardware.bluetooth.ranging-V1-ndk.so
   - android.hardware.bluetooth.ranging-V2-ndk.vendor # hardware/interfaces/bluetooth/ranging/aidl | vendor/lib64/android.hardware.bluetooth.ranging-V2-ndk.so
   - android.hardware.bluetooth.socket-V2-ndk.vendor # hardware/interfaces/bluetooth/socket/aidl | vendor/lib64/android.hardware.bluetooth.socket-V2-ndk.so
   - android.hardware.bluetooth@1.0.vendor # hardware/interfaces/bluetooth/1.0 | vendor/lib64/android.hardware.bluetooth@1.0.so
   - android.hardware.bluetooth@1.1.vendor # hardware/interfaces/bluetooth/1.1 | vendor/lib64/android.hardware.bluetooth@1.1.so
   - android.hardware.bluetooth_le.channel_sounding.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.bluetooth_le.channel_sounding.prebuilt.xml
+  - android.hardware.bluetooth_le.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.bluetooth_le.prebuilt.xml
   - android.hardware.boot-V1-ndk.vendor # hardware/interfaces/boot/aidl | vendor/lib64/android.hardware.boot-V1-ndk.so
   - android.hardware.boot@1.0.vendor # hardware/interfaces/boot/1.0 | vendor/lib64/android.hardware.boot@1.0.so
   - android.hardware.boot@1.1.vendor # hardware/interfaces/boot/1.1 | vendor/lib64/android.hardware.boot@1.1.so
@@ -68,6 +71,7 @@ replacement_module_exclusions:
   - android.hardware.contexthub-V5-ndk.vendor # hardware/interfaces/contexthub/aidl | vendor/lib64/android.hardware.contexthub-V5-ndk.so
   - android.hardware.device_unique_attestation.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.device_unique_attestation.prebuilt.xml
   - android.hardware.drm-service.clearkey # frameworks/av/drm/mediadrm/plugins/clearkey/aidl | vendor/bin/hw/android.hardware.drm-service.clearkey,vendor/etc/init/android.hardware.dc
+  - android.hardware.drm-service.clearkey.xml_vintf # frameworks/av/drm/mediadrm/plugins/clearkey/aidl | vendor/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml
   - android.hardware.drm-V1-ndk.vendor # hardware/interfaces/drm/aidl | vendor/lib64/android.hardware.drm-V1-ndk.so
   - android.hardware.drm-V2-ndk.vendor # hardware/interfaces/drm/aidl | vendor/lib64/android.hardware.drm-V2-ndk.so
   - android.hardware.drm-V3-ndk.vendor # hardware/interfaces/drm/aidl | vendor/lib64/android.hardware.drm-V3-ndk.so
@@ -120,6 +124,7 @@ replacement_module_exclusions:
   - android.hardware.keymaster-V4-ndk.vendor # hardware/interfaces/keymaster/aidl | vendor/lib64/android.hardware.keymaster-V4-ndk.so
   - android.hardware.light-V2-ndk.vendor # hardware/interfaces/light/aidl | vendor/lib64/android.hardware.light-V2-ndk.so
   - android.hardware.light-V3-ndk.vendor # hardware/interfaces/light/aidl | vendor/lib64/android.hardware.light-V3-ndk.so
+  - android.hardware.location.gps.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.location.gps.prebuilt.xml
   - android.hardware.media.bufferpool2-V2-ndk.vendor # hardware/interfaces/media/bufferpool/aidl | vendor/lib64/android.hardware.media.bufferpool2-V2-ndk.so
   - android.hardware.media.bufferpool@2.0.vendor # hardware/interfaces/media/bufferpool/2.0 | vendor/lib64/android.hardware.media.bufferpool@2.0.so
   - android.hardware.media.c2-V1-ndk.vendor # hardware/interfaces/media/c2/aidl | vendor/lib64/android.hardware.media.c2-V1-ndk.so
@@ -135,6 +140,7 @@ replacement_module_exclusions:
   - android.hardware.neuralnetworks@1.1.vendor # hardware/interfaces/neuralnetworks/1.1 | vendor/lib64/android.hardware.neuralnetworks@1.1.so
   - android.hardware.neuralnetworks@1.2.vendor # hardware/interfaces/neuralnetworks/1.2 | vendor/lib64/android.hardware.neuralnetworks@1.2.so
   - android.hardware.neuralnetworks@1.3.vendor # hardware/interfaces/neuralnetworks/1.3 | vendor/lib64/android.hardware.neuralnetworks@1.3.so
+  - android.hardware.nfc-service.st # hardware/st/nfc/aidl | vendor/bin/hw/android.hardware.nfc-service.st,vendor/etc/init/nfc-service-default.rc
   - android.hardware.nfc-V1-ndk.vendor # hardware/interfaces/nfc/aidl | vendor/lib64/android.hardware.nfc-V1-ndk.so
   - android.hardware.nfc-V2-ndk.vendor # hardware/interfaces/nfc/aidl | vendor/lib64/android.hardware.nfc-V2-ndk.so
   - android.hardware.nfc.ese.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.nfc.ese.prebuilt.xml
@@ -209,6 +215,7 @@ replacement_module_exclusions:
   - android.hardware.secure_element@1.2-service-gto # hardware/st/secure_element2/secure_element/1.2 | vendor/bin/hw/android.hardware.secure_element@1.2-service-gto,vendor/etc/init/c
   - android.hardware.secure_element@1.2-service-gto-ese2 # hardware/st/secure_element2/secure_element/1.2 | vendor/bin/hw/android.hardware.secure_element@1.2-service-gto-ese2,vendorc
   - android.hardware.secure_element@1.2.vendor # hardware/interfaces/secure_element/1.2 | vendor/lib64/android.hardware.secure_element@1.2.so
+  - android.hardware.secure_element_gto.xml # hardware/st/secure_element2/secure_element/aidl | vendor/etc/vintf/manifest/android.hardware.secure_element_gto.xml
   - android.hardware.security.keymint-V1-ndk.vendor # hardware/interfaces/security/keymint/aidl | vendor/lib64/android.hardware.security.keymint-V1-ndk.so
   - android.hardware.security.keymint-V3-ndk.vendor # hardware/interfaces/security/keymint/aidl | vendor/lib64/android.hardware.security.keymint-V3-ndk.so
   - android.hardware.security.keymint-V4-ndk.vendor # hardware/interfaces/security/keymint/aidl | vendor/lib64/android.hardware.security.keymint-V4-ndk.so
@@ -227,6 +234,7 @@ replacement_module_exclusions:
   - android.hardware.sensor.proximity.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.sensor.proximity.prebuilt.xml
   - android.hardware.sensor.stepcounter.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.sensor.stepcounter.prebuilt.xml
   - android.hardware.sensor.stepdetector.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.sensor.stepdetector.prebuilt.xml
+  - android.hardware.sensors-multihal.xml # hardware/interfaces/sensors/aidl/multihal | vendor/etc/vintf/manifest/android.hardware.sensors-multihal.xml
   - android.hardware.sensors-service.multihal # hardware/interfaces/sensors/aidl/multihal | vendor/bin/hw/android.hardware.sensors-service.multihal,vendor/etc/init/android.hardware.l
   - android.hardware.sensors-V2-ndk.vendor # hardware/interfaces/sensors/aidl | vendor/lib64/android.hardware.sensors-V2-ndk.so
   - android.hardware.sensors-V3-ndk.vendor # hardware/interfaces/sensors/aidl | vendor/lib64/android.hardware.sensors-V3-ndk.so
@@ -247,6 +255,7 @@ replacement_module_exclusions:
   - android.hardware.telephony.euicc.mep.prebuilt.xml # frameworks/native/data/etc | product/etc/permissions/android.hardware.telephony.euicc.mep.prebuilt.xml
   - android.hardware.telephony.euicc.prebuilt.xml # frameworks/native/data/etc | product/etc/permissions/android.hardware.telephony.euicc.prebuilt.xml
   - android.hardware.telephony.gsm.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.telephony.gsm.prebuilt.xml
+  - android.hardware.telephony.ims.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.telephony.ims.prebuilt.xml
   - android.hardware.telephony.ims.singlereg.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.telephony.ims.singlereg.prebuilt.xml
   - android.hardware.telephony.satellite.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.telephony.satellite.prebuilt.xml
   - android.hardware.thermal-V1-ndk.vendor # hardware/interfaces/thermal/aidl | vendor/lib64/android.hardware.thermal-V1-ndk.so
@@ -276,6 +285,7 @@ replacement_module_exclusions:
   - android.hardware.wifi.hostapd-V3-ndk.vendor # hardware/interfaces/wifi/hostapd/aidl | vendor/lib64/android.hardware.wifi.hostapd-V3-ndk.so
   - android.hardware.wifi.hostapd-V4-ndk.vendor # hardware/interfaces/wifi/hostapd/aidl | vendor/lib64/android.hardware.wifi.hostapd-V4-ndk.so
   - android.hardware.wifi.hostapd-V4-ndk.vendor:64 # hardware/interfaces/wifi/hostapd/aidl | vendor/lib64/android.hardware.wifi.hostapd-V4-ndk.so
+  - android.hardware.wifi.hostapd.xml # external/wpa_supplicant_8/hostapd | vendor/etc/vintf/manifest/android.hardware.wifi.hostapd.xml
   - android.hardware.wifi.passpoint.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.wifi.passpoint.prebuilt.xml
   - android.hardware.wifi.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.wifi.prebuilt.xml
   - android.hardware.wifi.rtt.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.wifi.rtt.prebuilt.xml
@@ -283,6 +293,7 @@ replacement_module_exclusions:
   - android.hardware.wifi.supplicant-V5-ndk.vendor # hardware/interfaces/wifi/supplicant/aidl | vendor/lib64/android.hardware.wifi.supplicant-V5-ndk.so
   - android.hardware.wifi.supplicant-V6-ndk.vendor # hardware/interfaces/wifi/supplicant/aidl | vendor/lib64/android.hardware.wifi.supplicant-V6-ndk.so
   - android.hardware.wifi.supplicant-V6-ndk.vendor:64 # hardware/interfaces/wifi/supplicant/aidl | vendor/lib64/android.hardware.wifi.supplicant-V6-ndk.so
+  - android.hardware.wifi.supplicant.xml # external/wpa_supplicant_8/wpa_supplicant/aidl | vendor/etc/vintf/manifest/android.hardware.wifi.supplicant.xml
   - android.hidl.allocator@1.0-service # system/libhidl/transport/allocator/1.0/default | system_ext/bin/hw/android.hidl.allocator@1.0-service,system_ext/etc/init/android.hidl.allocator@1.0-service.rc
   - android.hidl.allocator@1.0.vendor # system/libhidl/transport/allocator/1.0 | vendor/lib64/android.hidl.allocator@1.0.so
   - android.hidl.memory.token@1.0.vendor # system/libhidl/transport/memory/token/1.0 | vendor/lib64/android.hidl.memory.token@1.0.so
@@ -298,6 +309,7 @@ replacement_module_exclusions:
   - android.media.soundtrigger.types-V4-ndk.vendor # system/hardware/interfaces/media | vendor/lib64/android.media.soundtrigger.types-V4-ndk.so
   - android.se.omapi-V2-rust # frameworks/base/omapi/aidl | system/lib64/libandroid_se_omapi_V2.dylib.so
   - android.server.display.flags-aconfig-cc # frameworks/base | system/lib64/android.server.display.flags-aconfig-cc.so
+  - android.software.aiseal.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.software.aiseal.prebuilt.xml
   - android.software.angle.xml # external/angle | product/etc/permissions/android.software.angle.xml
   - android.software.device_id_attestation.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.software.device_id_attestation.prebuilt.xml
   - android.software.ipsec_tunnel_migration.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.software.ipsec_tunnel_migration.prebuilt.xml
@@ -316,6 +328,7 @@ replacement_module_exclusions:
   - chre_atoms_log # system/chre | vendor/lib64/chre_atoms_log.so
   - chremetrics-cpp # system/chre | vendor/lib64/chremetrics-cpp.so
   - com.nxp.mifare.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/com.nxp.mifare.prebuilt.xml
+  - fsck.f2fs.vendor # external/f2fs-tools | vendor/bin/defrag.f2fs,vendor/bin/dump.f2fs,vendor/bin/fsck.f2fs,vendor/bin/resize.f2fs
   - fstab.cf.f2fs.cts.recovery # device/google/cuttlefish/shared/config | recovery/system/etc/recovery.fstab
   - GoogleAppSearchAiSealConfig # packages/modules/AppSearch/AppSearchAiSealConfig | system/app/GoogleAppSearchAiSealConfig/GoogleAppSearchAiSealConfig.apk
   - handheld_core_hardware.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/handheld_core_hardware.prebuilt.xml
@@ -467,6 +480,7 @@ replacement_module_exclusions:
   - libsparse.vendor # system/core/libsparse | vendor/lib64/libsparse.so
   - libsparse.vendor_ramdisk # system/core/libsparse | vendor_ramdisk/system/lib64/libsparse.so
   - libsqlite.vendor # external/sqlite/dist | vendor/lib64/libsqlite.so
+  - libssl.vendor # external/boringssl | vendor/lib64/libssl.so
   - libstagefright_aidl_bufferpool2.vendor # hardware/interfaces/media/bufferpool/aidl/default | vendor/lib64/libstagefright_aidl_bufferpool2.so
   - libstagefright_bufferpool@2.0.1.vendor # frameworks/av/media/module/bufferpool/2.0 | vendor/lib64/libstagefright_bufferpool@2.0.1.so
   - libstagefright_bufferqueue_helper.vendor # frameworks/av/media/module/bqhelper | vendor/lib64/libstagefright_bufferqueue_helper.so
@@ -495,6 +509,8 @@ replacement_module_exclusions:
   - libxml2.vendor # external/libxml2 | vendor/lib64/libxml2.so
   - libxml_rust # external/rust/android-crates-io/crates/xml-rs | system/lib64/libxml_rust.dylib.so
   - libziparchive.vendor # system/libziparchive | vendor/lib64/libziparchive.so
+  - nfc-service-default.xml # hardware/st/nfc/aidl | vendor/etc/vintf/manifest/nfc-service-default.xml
+  - nfc2-service-default.xml # hardware/st/nfc/aidl2 | vendor/etc/vintf/manifest/nfc2-service-default.xml
   - nfc_nci.st21nfc.base # hardware/st/nfc/st21nfc2 | vendor/lib64/nfc_nci.st21nfc.base.so
   - nfc_nci.st21nfc.default # hardware/st/nfc/st21nfc | vendor/lib64/nfc_nci.st21nfc.default.so
   - omapi # system/secure_element/omapi | system/bin/omapi,system/etc/init/omapi.rc
@@ -504,22 +520,12 @@ replacement_module_exclusions:
   - r-developer-gsi.avbpubkey # system/core/rootdir/avb | vendor_ramdisk/avb/r-developer-gsi.avbpubkey
   - s-developer-gsi.avbpubkey # system/core/rootdir/avb | vendor_ramdisk/avb/s-developer-gsi.avbpubkey
   - sensors.dynamic_sensor_hal # hardware/libhardware/modules/sensors/dynamic_sensor | vendor/lib64/hw/sensors.dynamic_sensor_hal.so
+  - vndservice # frameworks/native/cmds/service | vendor/bin/vndservice
+  - vndservicemanager # frameworks/native/cmds/servicemanager | vendor/bin/vndservicemanager,vendor/etc/init/vndservicemanager.rc
   - wpa_supplicant # wpa_supplicant build is configured by unavailable soong variables
 
 replacement_module_inclusions:
-  - android.hardware.bluetooth.audio-impl # hardware/interfaces/bluetooth/audio/aidl/default | vendor/etc/vintf/manifest/bluetooth_audio.xml,vendor/lib64/android.hardware.bluetooth.audio-impl.so
-  - android.hardware.bluetooth.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.bluetooth.prebuilt.xml
-  - android.hardware.bluetooth_le.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.bluetooth_le.prebuilt.xml
-  - android.hardware.drm-service.clearkey.xml_vintf # frameworks/av/drm/mediadrm/plugins/clearkey/aidl | vendor/etc/vintf/manifest/android.hardware.drm-service.clearkey.xml
-  - android.hardware.location.gps.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.location.gps.prebuilt.xml
-  - android.hardware.nfc-service.st # hardware/st/nfc/aidl | vendor/bin/hw/android.hardware.nfc-service.st,vendor/etc/init/nfc-service-default.rc
-  - android.hardware.secure_element_gto.xml # hardware/st/secure_element2/secure_element/aidl | vendor/etc/vintf/manifest/android.hardware.secure_element_gto.xml
-  - android.hardware.sensors-multihal.xml # hardware/interfaces/sensors/aidl/multihal | vendor/etc/vintf/manifest/android.hardware.sensors-multihal.xml
-  - android.hardware.telephony.ims.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.hardware.telephony.ims.prebuilt.xml
-  - android.hardware.wifi.hostapd.xml # external/wpa_supplicant_8/hostapd | vendor/etc/vintf/manifest/android.hardware.wifi.hostapd.xml
-  - android.hardware.wifi.supplicant.xml # external/wpa_supplicant_8/wpa_supplicant/aidl | vendor/etc/vintf/manifest/android.hardware.wifi.supplicant.xml
   - android.hidl.allocator@1.0-service.xml # system/libhidl/transport/allocator/1.0/default | system_ext/etc/vintf/manifest/android.hidl.allocator@1.0-service.xml
-  - android.software.aiseal.prebuilt.xml # frameworks/native/data/etc | vendor/etc/permissions/android.software.aiseal.prebuilt.xml
   - ANGLE # external/angle | product/priv-app/ANGLE/ANGLE.apk
   - ArbutusSlab-Regular.ttf # external/google-fonts/arbutus-slab | product/fonts/ArbutusSlab-Regular.ttf
   - Barlow-Bold.ttf # external/google-fonts/barlow | product/fonts/Barlow-Bold.ttf
@@ -533,7 +539,6 @@ replacement_module_inclusions:
   - fastbootd # system/core/fastboot | recovery/system/bin/fastbootd
   - Fraunces-Regular.ttf # external/google-fonts/fraunces | product/fonts/Fraunces-Regular.ttf
   - Fraunces-SemiBold.ttf # external/google-fonts/fraunces | product/fonts/Fraunces-SemiBold.ttf
-  - fsck.f2fs.vendor # external/f2fs-tools | vendor/bin/defrag.f2fs,vendor/bin/dump.f2fs,vendor/bin/fsck.f2fs,vendor/bin/resize.f2fs
   - GbaService # packages/modules/GenericBootstrappingArchitecture | system_ext/priv-app/GbaService/GbaService.apk
   - hwservicemanager # system/hwservicemanager | system_ext/bin/hwservicemanager,system_ext/etc/init/hwservicemanager.rc
   - ImsStack # packages/modules/ImsStack/java | system_ext/priv-app/ImsStack/ImsStack.apk
@@ -556,7 +561,6 @@ replacement_module_inclusions:
   - libext2_quota.vendor_ramdisk # external/e2fsprogs/lib/support | vendor_ramdisk/system/lib64/libext2_quota.so
   - libext2_uuid.vendor_ramdisk # external/e2fsprogs/lib/uuid | vendor_ramdisk/system/lib64/libext2_uuid.so
   - libext2fs.vendor_ramdisk # external/e2fsprogs/lib/ext2fs | vendor_ramdisk/system/lib64/libext2fs.so
-  - libssl.vendor # external/boringssl | vendor/lib64/libssl.so
   - libtrusty.recovery # system/core/trusty/libtrusty | recovery/system/lib64/libtrusty.so
   - libz.vendor_ramdisk # external/zlib | vendor_ramdisk/system/lib64/libz.so
   - linker.vendor_ramdisk # bionic/linker | vendor_ramdisk/system/bin/linker64,vendor_ramdisk/system/bin/linker_asan64,vendor_ramdisk/system/bin/linker_hwasan64
@@ -564,8 +568,6 @@ replacement_module_inclusions:
   - logpersist.start # system/logging/logcat | system/bin/logpersist.cat,system/bin/logpersist.start,system/bin/logpersist.stop,system/etc/init/logcatd.rc
   - Lustria-Regular.ttf # external/google-fonts/lustria | product/fonts/Lustria-Regular.ttf
   - Multiuser # packages/apps/Multiuser | system_ext/priv-app/Multiuser/Multiuser.apk
-  - nfc-service-default.xml # hardware/st/nfc/aidl | vendor/etc/vintf/manifest/nfc-service-default.xml
-  - nfc2-service-default.xml # hardware/st/nfc/aidl2 | vendor/etc/vintf/manifest/nfc2-service-default.xml
   - odm_file_contexts.recovery # system/sepolicy/contexts | recovery/odm_file_contexts
   - odm_property_contexts.recovery # system/sepolicy/contexts | recovery/odm_property_contexts
   - plat_file_contexts.recovery # system/sepolicy/contexts | recovery/plat_file_contexts
@@ -599,8 +601,6 @@ replacement_module_inclusions:
   - VirtualDeviceManager # frameworks/base/packages/VirtualDeviceManager | system/app/VirtualDeviceManager/VirtualDeviceManager.apk
   - VirtualDeviceManager__nosdcard__auto_generated_characteristics_rro # frameworks/base/packages/VirtualDeviceManager | product/overlay/VirtualDeviceManager__nosdcard__auto_generated_characteristics_rro.apk
   - VirtualGamepad # packages/apps/VirtualGamepad | system_ext/app/VirtualGamepad/VirtualGamepad.apk
-  - vndservice # frameworks/native/cmds/service | vendor/bin/vndservice
-  - vndservicemanager # frameworks/native/cmds/servicemanager | vendor/bin/vndservicemanager,vendor/etc/init/vndservicemanager.rc
   - ZillaSlab-Medium.ttf # external/google-fonts/zilla-slab | product/fonts/ZillaSlab-Medium.ttf
   - ZillaSlab-MediumItalic.ttf # external/google-fonts/zilla-slab | product/fonts/ZillaSlab-MediumItalic.ttf
   - ZillaSlab-SemiBold.ttf # external/google-fonts/zilla-slab | product/fonts/ZillaSlab-SemiBold.ttf
