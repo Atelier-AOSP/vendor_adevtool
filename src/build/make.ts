@@ -160,6 +160,25 @@ PRODUCT_MODEL := ${mapGet(productProps, 'ro.product.product.model')}
 PRODUCT_BRAND := ${mapGet(productProps, 'ro.product.product.brand')}
 PRODUCT_MANUFACTURER := ${mapGet(productProps, 'ro.product.product.manufacturer')}`)
 
+  if (config.device.stock_build_prop_overrides) {
+    let systemProps = mapGet(propResults.stockProps, Partition.System)
+    let overrides = [
+      ['BuildDesc', mapGet(productProps, 'ro.build.description')],
+      ['BuildSystemDesc', mapGet(systemProps, 'ro.build.description')],
+      ['BuildFingerprint', mapGet(productProps, 'ro.product.build.fingerprint')],
+      ['BuildSystemFingerprint', mapGet(systemProps, 'ro.system.build.fingerprint')],
+      ['DeviceProduct', productName],
+    ]
+    blocks.push(
+      '# stock build description and fingerprints, for device registration\n' +
+        `PRODUCT_SYSTEM_BRAND := ${mapGet(systemProps, 'ro.product.system.brand')}\n` +
+        `PRODUCT_SYSTEM_MANUFACTURER := ${mapGet(systemProps, 'ro.product.system.manufacturer')}\n` +
+        `PRODUCT_SYSTEM_NAME := ${mapGet(systemProps, 'ro.product.system.name')}\n` +
+        'PRODUCT_BUILD_PROP_OVERRIDES += \\\n    ' +
+        overrides.map(([k, v]) => (/\s/.test(v) ? `${k}="${v}"` : `${k}=${v}`)).join(CONT_SEPARATOR),
+    )
+  }
+
   let propConfigs: string[] = []
 
   let attestationProps = ['brand', 'device', 'manufacturer', 'model', 'name']

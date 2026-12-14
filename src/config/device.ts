@@ -36,6 +36,9 @@ export interface DeviceConfig {
     backport_radio_firmware: boolean
     prev_build_id: string
     has_cellular: boolean
+    // Set PRODUCT_BUILD_PROP_OVERRIDES (BuildDesc, BuildFingerprint and their system variants) and
+    // PRODUCT_SYSTEM_{BRAND,MANUFACTURER,NAME} to the stock values, for device registration
+    stock_build_prop_overrides: boolean
   }
 
   platform: {
@@ -198,6 +201,7 @@ const DEFAULT_CONFIG_BASE = {
     is_beta_backport_build_id: false,
     backport_bootloader_firmware: false,
     backport_radio_firmware: false,
+    stock_build_prop_overrides: false,
   },
   platform: {
     namespaces: [],
