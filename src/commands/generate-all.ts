@@ -101,13 +101,7 @@ async function doDevice(
   let systemServerCpJars = await processSystemServerClassPaths(pathResolver, customState)
 
   if (verbose) log('Copying blobs')
-  let copyBlobsPromise = copyBlobs(
-    entries,
-    pathResolver,
-    dirs.proprietary,
-    config.device.name,
-    config.pixel_modem_carrier_info_overrides,
-  )
+  let copyBlobsPromise = copyBlobs(entries, pathResolver, dirs.proprietary)
 
   if (verbose) log('Extracting vintf manifests')
   let vintfPaths = processVintf(config, pathResolver, customState, dirs)

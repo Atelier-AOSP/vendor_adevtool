@@ -83,7 +83,6 @@ export async function getHostBinPath(programName: string) {
       'lz4',
       'ota_extractor',
       'simg2img',
-      'sqlite3',
       'toybox',
     ]
     if (!knownPrograms.includes(programName)) {
