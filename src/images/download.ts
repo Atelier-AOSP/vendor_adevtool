@@ -126,11 +126,7 @@ async function checkImageDigest(image: DeviceImage, tmpOutFile: string, complete
   let sha256Digest = await spawnAsync('sha256sum', ['-b', tmpOutFile])
   assert(sha256Digest.endsWith('\n'))
   sha256Digest = sha256Digest.slice(0, -1)
-  if (image.skipSha256Check) {
-    log('skipping SHA-256 check for ' + completeOutFile + 'SHA-256: ' + sha256Digest)
-  } else {
-    assert(sha256Digest === image.sha256, `${image.toString()}: SHA-256 mismatch, expected ` + image.sha256)
-  }
+  assert(sha256Digest === image.sha256, `${image.toString()}: SHA-256 mismatch, expected ` + image.sha256)
 
   await fs.rename(tmpOutFile, completeOutFile)
 }
@@ -144,7 +140,7 @@ function logTermsAndConditionsNotice(images: DeviceImage[]) {
 
   if (
     images.filter(i => {
-      return !i.isGrapheneOS && (i.type === ImageType.Factory || i.type === ImageType.Ota)
+      return i.type === ImageType.Factory || i.type === ImageType.Ota
     }).length == 0
   ) {
     // vendor images show T&C notice themselves as part of unpacking

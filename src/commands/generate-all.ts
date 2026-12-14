@@ -5,20 +5,11 @@ import path from 'path'
 
 import assert from 'assert'
 import { createVendorDirs, VendorDirectories, writeVersionCheckFile } from '../blobs/build'
-import {
-  decodeCarrierConfigs,
-  downloadAllConfigs,
-  fetchUpdateConfig,
-  getCarrierSettingsBuildId,
-  getCarrierSettingsUpdatesDir,
-  getVersionsMap,
-} from '../blobs/carrier'
 import { copyBlobs } from '../blobs/copy'
 import { BlobEntry } from '../blobs/entry'
 import { PseudoPath } from '../blobs/file-list'
 import { copyKernel } from '../blobs/kernel'
 import { processOverlays } from '../blobs/overlays2'
-import { BUILD_VERSION_SDK_PROP, loadPartitionProps } from '../blobs/props'
 import { BuildSystemPackages, getFrameworkResStableIdsPath } from '../build/make'
 import {
   DEVICE_CONFIGS_FLAG_WITH_BUILD_ID,
@@ -28,8 +19,6 @@ import {
   loadDeviceConfigs2,
 } from '../config/device'
 import {
-  CARRIER_SETTINGS_DIR,
-  CARRIER_SETTINGS_FACTORY_PATH,
   COLLECTED_SYSTEM_STATE_DIR,
   getHostBinPath,
   OS_CHECKOUT_DIR,
@@ -66,7 +55,7 @@ import {
   getFileTreeSpec,
   parseFileTreeSpecYaml,
 } from '../util/file-tree-spec'
-import { exists, listFilesRecursive } from '../util/fs'
+import { exists } from '../util/fs'
 import { log } from '../util/log'
 import { Partition, PathResolver } from '../util/partitions'
 
@@ -200,12 +189,6 @@ export default class GenerateFull extends Command {
     noVerify: Flags.boolean({
       description: 'skip comparison against the reference FileTreeSpec',
     }),
-    doNotReplaceCarrierSettings: Flags.boolean({
-      description: `do not replace carrier settings with updated ones from ${CARRIER_SETTINGS_DIR}`,
-    }),
-
-    doNotDownloadCarrierSettings: Flags.boolean({}),
-
     devicesToKeepUnpacked: Flags.string({
       char: 'k',
       description: `Device or DeviceList config paths or names of unpacked images to keep. If this is set, other devices will have their unpacked images removed on successful vendor module generation`,
@@ -273,47 +256,6 @@ export default class GenerateFull extends Command {
 
         await doDevice(vendorDirs, config, pathResolver, flags.customSrc, flags.verbose)
 
-        if (!flags.doNotReplaceCarrierSettings) {
-          if (flags.updateSpec && config.device.has_cellular && !flags.doNotDownloadCarrierSettings) {
-            log(chalk.bold(`Downloading carrier settings updates`))
-            const csBuildId = getCarrierSettingsBuildId(config)
-            const csImages = mapGet(images, getDeviceBuildId(config, csBuildId))
-            const csProps = await loadPartitionProps(new PathResolver(csImages.unpackedFactoryImageDir))
-            const csUpdateConfig = await fetchUpdateConfig(
-              config.device.name,
-              csBuildId,
-              mapGet(mapGet(csProps, Partition.System), BUILD_VERSION_SDK_PROP),
-              false,
-            )
-            await downloadAllConfigs(csUpdateConfig, getCarrierSettingsUpdatesDir(config), false)
-          }
-
-          const srcCsDir = getCarrierSettingsUpdatesDir(config)
-          const dstCsDir = getCarrierSettingsVendorDir(vendorDirs)
-          if (await exists(srcCsDir)) {
-            if (flags.verbose) {
-              log(`Updating carrier settings from ${path.relative(OS_CHECKOUT_DIR, srcCsDir)}`)
-            }
-            const srcVersions = await getVersionsMap(srcCsDir)
-            const dstVersions = await getVersionsMap(dstCsDir)
-            for await (let file of listFilesRecursive(srcCsDir)) {
-              if (path.extname(file) !== '.pb') {
-                continue
-              }
-              const carrierName = path.parse(file).name
-              const srcVer = srcVersions.get(carrierName) ?? 0
-              const dstVer = dstVersions.get(carrierName) ?? 0
-              if (srcVer < dstVer) {
-                if (flags.verbose) log(`skipping copying ${file} due to older version (${srcVer}<${dstVer})`)
-                continue
-              }
-              const destFile = path.join(dstCsDir, path.basename(file))
-              await fs.rm(destFile, { force: true })
-              await fs.copyFile(file, destFile)
-            }
-          }
-        }
-
         if (flags.updateSpec) {
           let skelDir = getVendorModuleSkelDir(config)
           await fs.rm(skelDir, { force: true, recursive: true })
@@ -321,8 +263,6 @@ export default class GenerateFull extends Command {
             copyVendorSkel(skelDir, vendorDirs),
             writeVendorFileTreeSpec(vendorDirs, config, flags.verbose),
           ])
-          let decodedCarrierSettingsDir = path.join(skelDir, 'proprietary', CARRIER_SETTINGS_FACTORY_PATH)
-          await decodeCarrierConfigs(getCarrierSettingsVendorDir(vendorDirs), decodedCarrierSettingsDir)
         } else {
           if (!flags.noVerify) {
             try {
@@ -481,8 +421,4 @@ function getVendorModuleTreeSpecFile(config: DeviceConfig) {
 
 function getVendorModuleSkelDir(config: DeviceConfig) {
   return path.join(VENDOR_MODULE_SKELS_DIR, config.device.vendor, config.device.name)
-}
-
-function getCarrierSettingsVendorDir(dirs: VendorDirectories) {
-  return path.join(dirs.proprietary, CARRIER_SETTINGS_FACTORY_PATH)
 }

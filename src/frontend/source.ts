@@ -178,15 +178,10 @@ async function unpackFactoryImage(factoryImagePath: string, image: DeviceImage, 
   assert(image.type === ImageType.Factory)
 
   let sha256 = await hasha.fromFile(factoryImagePath, { algorithm: 'sha256' })
-  if (sha256 === image.sha256) {
-    // There's a TOCTOU race (file is accessed after check), but it affects all other generated files too.
-    // Fixing it for this particular case is not worth the complexity increase
-  } else {
-    if (image.skipSha256Check) {
-      log(`skipping SHA-256 check for ${image.fileName}, SHA-256: ${sha256}`)
-    } else {
-      throw new Error(`SHA-256 mismatch for '${image.fileName}': expected ${image.sha256} got ${sha256}`)
-    }
+  // There's a TOCTOU race (file is accessed after check), but it affects all other generated files too.
+  // Fixing it for this particular case is not worth the complexity increase
+  if (sha256 !== image.sha256) {
+    throw new Error(`SHA-256 mismatch for '${image.fileName}': expected ${image.sha256} got ${sha256}`)
   }
 
   let baseFwDir = path.join(out, BASE_FIRMWARE_DIR)
@@ -205,13 +200,6 @@ async function unpackFactoryImage(factoryImagePath: string, image: DeviceImage, 
       let basename = path.basename(entryName)
 
       if (entryName.endsWith('.img')) {
-        if (image.isGrapheneOS && !basename.startsWith('bootloader-') && !basename.startsWith('radio-')) {
-          let dstFilePath = path.join(out, basename)
-          jobs.push(
-            pipeline(await outerZip.openReadStream(entry), (await fs.open(dstFilePath, 'w')).createWriteStream()),
-          )
-          continue
-        }
         jobs.push(
           (async () => {
             let dstFilePath = path.join(baseFwDir, basename)
@@ -253,66 +241,6 @@ async function unpackFactoryImage(factoryImagePath: string, image: DeviceImage, 
   } finally {
     await fd.close()
   }
-
-  if (image.isGrapheneOS) {
-    await unpackGrapheneOSOptimizedFactoryImage(out)
-  }
-}
-
-async function unpackGrapheneOSOptimizedFactoryImage(baseDir: string) {
-  let splitSuperImages = (await fs.readdir(baseDir, { withFileTypes: true }))
-    .filter(e => e.name.startsWith('super_') && e.isFile())
-    .map(e => path.join(baseDir, e.name))
-  let superImgPath = path.join(baseDir, 'super.img')
-  {
-    assert(!(await exists(superImgPath)), superImgPath)
-    await spawnAsyncNoOut(await getHostBinPath('simg2img'), [...splitSuperImages, superImgPath])
-    await Promise.all(splitSuperImages.map(async e => fs.rm(e)))
-  }
-  let lpunpackOutDir = path.join(baseDir, 'super.img-split')
-  {
-    let lpunpackStdout = await spawnAsync(await getHostBinPath('lpunpack'), [superImgPath, lpunpackOutDir])
-    for (let line of lpunpackStdout.split('\n')) {
-      assert(
-        line.startsWith('Attempting to extract partition ') ||
-          line === '  Dealing with extent 0 from target source 0...' ||
-          line === '',
-        lpunpackStdout,
-      )
-    }
-    await fs.rm(superImgPath)
-  }
-  for (let de of await fs.readdir(lpunpackOutDir, { withFileTypes: true })) {
-    assert(de.isFile(), de.name)
-    let filePath = path.join(lpunpackOutDir, de.name)
-    if (de.name.endsWith('_b.img')) {
-      assert((await fs.stat(filePath)).size === 0)
-      await fs.rm(filePath)
-      continue
-    }
-    let suffix = '_a.img'
-    assert(de.name.endsWith(suffix), de.name)
-    let dstPath = path.join(baseDir, de.name.slice(0, -suffix.length) + '.img')
-    assert(!(await exists(dstPath)), dstPath)
-    await fs.rename(filePath, dstPath)
-  }
-  await fs.rmdir(lpunpackOutDir)
-
-  let jobs: Promise<void>[] = []
-  for (let de of await fs.readdir(baseDir, { withFileTypes: true })) {
-    if (de.isDirectory()) {
-      continue
-    }
-    assert(de.isFile() && de.name.endsWith('.img'), de.name)
-    let job = async () => {
-      let filePath = path.join(baseDir, de.name)
-      if (await unpackFsImage(filePath, baseDir)) {
-        await fs.rm(filePath)
-      }
-    }
-    jobs.push(job())
-  }
-  await Promise.all(jobs)
 }
 
 async function unpackOtaImage(image: DeviceImage, out: string) {

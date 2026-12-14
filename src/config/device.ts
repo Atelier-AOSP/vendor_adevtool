@@ -60,18 +60,10 @@ export interface DeviceConfig {
     platform_security_patch_level_override?: string
     reconcile_framework_res_ids?: boolean
     odm_skus: string[]
-    // This information is required to make a GMS checkin. For some devices, these values are only
-    // in the kernel / online specs, so not easily parsable from unpacked factory image.
-    // stable_display_size is the value returned by DisplayManager.getStableDisplaySize().
-    // DisplayManagerService.loadStableDisplayValuesLocked() loads it from persisted state or the
-    // framework stable-display resource defaults. GmsCore derives smallest_screen_width_dp and
-    // screen_layout_legacy from Resources.Configuration rather than this API. For foldables, use
-    // the unfolded/stable display size here; folded checkin captures can differ because
-    // Resources.Configuration reports the current folded display.
+    // stable_display_size is the value returned by DisplayManager.getStableDisplaySize(). For
+    // foldables, use the unfolded/stable display size here.
     stable_display_size?: DisplaySize
     outer_display_size?: DisplaySize
-    gservices_flags_inclusions: Filters
-    gservices_flags_exclusions: Filters
   }
 
   platform: {
@@ -245,8 +237,6 @@ const DEFAULT_CONFIG_BASE = {
     backport_radio_firmware: false,
     import_ims_carrier_configs: false,
     odm_skus: [],
-    gservices_flags_inclusions: structuredClone(EMPTY_INCLUDE_FILTERS),
-    gservices_flags_exclusions: structuredClone(EMPTY_INCLUDE_FILTERS),
   },
   platform: {
     namespaces: [],

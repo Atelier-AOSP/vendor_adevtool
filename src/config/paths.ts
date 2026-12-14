@@ -39,10 +39,6 @@ export const BUILD_ID_TO_TAG_FILE = path.join(BUILD_INDEX_DIR, 'build-id-to-tag.
 export const VENDOR_MODULE_SPECS_DIR = path.join(ADEVTOOL_DIR, 'vendor-specs')
 export const VENDOR_MODULE_SKELS_DIR = path.join(ADEVTOOL_DIR, 'vendor-skels')
 
-export const CARRIER_SETTINGS_DIR = path.join(ADEVTOOL_DIR, 'carrier-settings')
-export const CARRIER_SETTINGS_FACTORY_PATH = 'product/etc/CarrierSettings'
-export const GSERVICES_FLAGS_DIR = path.join(ADEVTOOL_DIR, 'gservices-flags')
-
 let builtDependencies = process.env['ADEVTOOL_SKIP_DEP_BUILD'] === '1'
 
 let depBuildMutex = new Mutex()
@@ -78,7 +74,6 @@ export async function getHostBinPath(programName: string) {
     let knownPrograms = [
       'aapt2',
       'apksigner',
-      'aprotoc',
       'arsclib',
       'debugfs',
       'dispol',

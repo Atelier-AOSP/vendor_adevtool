@@ -62,19 +62,6 @@ export async function loadAndMergeConfig(configPath: string, baseConfig: Readonl
       }),
     )
   }
-  // Additional non-top-level filter fields can follow this pattern or be
-  // generalized if more are added.
-  for (let key of ['gservices_flags_inclusions', 'gservices_flags_exclusions']) {
-    if (merged.device?.[key] !== undefined) {
-      try {
-        merged.device[key] = parseFilters(merged.device[key] as SerializedFilters)
-      } catch (e) {
-        log(`failed to parse device.${key} filters`)
-        throw e
-      }
-    }
-  }
-
   // Finally, cast it to the parsed config type
   delete merged.includes
   return merged
