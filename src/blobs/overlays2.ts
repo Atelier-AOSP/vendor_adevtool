@@ -5,11 +5,17 @@ import path from 'path'
 import { DeviceConfig } from '../config/device'
 import { Filters } from '../config/filters'
 import { getHostBinPath } from '../config/paths'
+import { SystemState } from '../config/system-state'
 import { log } from '../util/log'
 import { spawnAsyncStdin } from '../util/process'
 import { VendorDirectories } from './build'
 
-export async function processOverlays(config: DeviceConfig, dirs: VendorDirectories, stockSrc: string) {
+export async function processOverlays(
+  config: DeviceConfig,
+  dirs: VendorDirectories,
+  stockSrc: string,
+  customState: SystemState,
+) {
   let arsclibPath = await getHostBinPath('arsclib')
   let overlaysDir = path.join(dirs.out, 'overlays')
   await fs.mkdir(overlaysDir)
@@ -24,7 +30,10 @@ export async function processOverlays(config: DeviceConfig, dirs: VendorDirector
       return spec
     }),
     packageNameMap: config.overlay_package_name_map,
-    pkgExclusionFilters: filtersToJson(config.filters.overlay_files),
+    pkgExclusionFilters: {
+      ...filtersToJson(config.filters.overlay_files),
+      match: Array.from(config.filters.overlay_files.match).concat(getInstalledOverlayNames(customState)),
+    },
     exclusionFilters: filtersToJson(config.filters.overlay_keys),
     inclusionFilters: filtersToJson(config.filters.overlay_inclusions),
     outDir: overlaysDir,
@@ -37,6 +46,20 @@ export async function processOverlays(config: DeviceConfig, dirs: VendorDirector
     log(out)
   }
   return (await readFile(moduleListPath)).toString('utf-8').split('\n')
+}
+
+// Names of overlay APKs that the OS build already installs, e.g. stock overlays that another vendor
+// module copies. Generating them again would duplicate their modules.
+function getInstalledOverlayNames(customState: SystemState) {
+  let names: string[] = []
+  for (let relPaths of Object.values(customState.partitionFiles)) {
+    for (let relPath of relPaths) {
+      if (relPath.startsWith('overlay/') && relPath.endsWith('.apk')) {
+        names.push(path.basename(relPath, '.apk'))
+      }
+    }
+  }
+  return names
 }
 
 function filtersToJson(filters: Filters) {

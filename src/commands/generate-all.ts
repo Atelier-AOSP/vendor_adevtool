@@ -94,7 +94,7 @@ async function doDevice(
   let sepolicyDirs = processSepolicy(config, customState, pathResolver, apkProcessorResult, dirs)
 
   if (verbose) log('Processing overlays')
-  let overlayPkgs = processOverlays(config, dirs, pathResolver.basePath)
+  let overlayPkgs = processOverlays(config, dirs, pathResolver.basePath, customState)
 
   if (verbose) log('Marking apps as presigned')
   let updatePresignedPromise = updatePresigned(entries, pathResolver, sdkVersion)
