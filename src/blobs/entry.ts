@@ -1,4 +1,4 @@
-import { BriefPackageInfo } from '../proto-ts/frameworks/base/tools/aapt2/BriefPackageInfo'
+import { BriefPackageInfo } from '../util/aapt2'
 import { Partition } from '../util/partitions'
 import { PartPath } from './file-list'
 
