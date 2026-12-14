@@ -140,6 +140,10 @@ export async function processApks(
           continue
         }
         let foundStockApex = false
+        // Whether the build replaces a stock Google APEX with its AOSP variant, in which case
+        // the Google package names of APKs inside it are mapped to AOSP ones. Builds that ship
+        // the stock Google APEXes keep the stock package names.
+        let mapGooglePkgNames = false
         let apexMapping = config.apex_map[pseudoPath]
         let unpackedStockApex: string
         if (apexMapping !== undefined) {
@@ -149,6 +153,7 @@ export async function processApks(
           if (!foundStockApex) {
             log('invalid APEX mapping for ' + pseudoPath)
           }
+          mapGooglePkgNames = path.basename(stockPath.relPath) !== path.basename(relPath)
         } else {
           unpackedStockApex = pathResolver.resolveUnpackedApexPath(part as Partition, relPath)
           foundStockApex = await isApexOrCapexDir(unpackedStockApex)
@@ -162,6 +167,7 @@ export async function processApks(
                 relPath.slice(0, -name.length) + googleName,
               )
               foundStockApex = await isApexOrCapexDir(unpackedStockApex)
+              mapGooglePkgNames = foundStockApex
             }
           }
         }
@@ -175,7 +181,7 @@ export async function processApks(
           .forEach(info => {
             let pkgName = info.briefPackageInfo.packageName
             let googlePrefix = 'com.google.android.'
-            if (pkgName.startsWith(googlePrefix)) {
+            if (mapGooglePkgNames && pkgName.startsWith(googlePrefix)) {
               let aospPkgName = 'com.android.' + pkgName.substring(googlePrefix.length)
               packageNameMapping.set(pkgName, aospPkgName)
               presentBasePackages.add(aospPkgName)

@@ -48,6 +48,10 @@ export interface DeviceConfig {
 
   synthetic_overlays: { [moduleName: string]: SyntheticOverlaySpec }
 
+  // Renames of overlay target packages, e.g. from a stock Google package to the AOSP variant that
+  // the OS ships instead. Empty by default: overlays keep their stock targets.
+  overlay_package_name_map: { [stockPkgName: string]: string }
+
   filters: {
     overlay_keys: Filters
     overlay_inclusions: Filters
@@ -200,6 +204,7 @@ const DEFAULT_CONFIG_BASE = {
     extra_product_makefiles: [],
   },
   synthetic_overlays: {},
+  overlay_package_name_map: {},
   filters: {
     overlay_keys: structuredClone(EMPTY_FILTERS),
     overlay_inclusions: structuredClone(EMPTY_FILTERS),

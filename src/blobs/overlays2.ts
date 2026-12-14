@@ -23,6 +23,7 @@ export async function processOverlays(config: DeviceConfig, dirs: VendorDirector
       spec.moduleName = moduleName
       return spec
     }),
+    packageNameMap: config.overlay_package_name_map,
     pkgExclusionFilters: filtersToJson(config.filters.overlay_files),
     exclusionFilters: filtersToJson(config.filters.overlay_keys),
     inclusionFilters: filtersToJson(config.filters.overlay_inclusions),
