@@ -79,6 +79,7 @@ async function doDevice(
     customState.partitionFiles,
     pathResolver,
     sdkVersion,
+    customState.apkPackageNames,
   )
   assert(enumerateFilesRes !== null)
 

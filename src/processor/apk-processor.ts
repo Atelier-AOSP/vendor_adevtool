@@ -28,7 +28,9 @@ export async function processApks(
   customState: SystemState,
 ) {
   let packageInclusions = config.package_inclusions
-  let packageExclusions = new Set(config.package_exclusions.concat(config.installable_packages))
+  let packageExclusions = new Set(
+    config.package_exclusions.concat(config.installable_packages, customState.apkPackageNames),
+  )
 
   let allPackageNames = new Set<string>()
 

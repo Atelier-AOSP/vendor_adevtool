@@ -1,14 +1,18 @@
 import path from 'path'
-import { loadPartitionProps, PartitionProps } from '../blobs/props'
+import { BUILD_VERSION_SDK_PROP, loadPartitionProps, PartitionProps } from '../blobs/props'
 import { loadSystemServerClassPaths } from '../processor/classpath'
 import { loadSepolicy } from '../processor/sepolicy'
 import { loadSysconfigs } from '../processor/sysconfig'
 import { loadVintf } from '../processor/vintf'
+import { getBriefPackageInfo } from '../util/aapt2'
+import { mapGet } from '../util/data'
 import { readFile } from '../util/fs'
-import { PathResolver } from '../util/partitions'
+import { Partition, PathResolver } from '../util/partitions'
 import { Sepolicy } from './device'
+import { getHostBinPath } from './paths'
 
-const STATE_VERSION = 7
+// v8: added apkPackageNames
+const STATE_VERSION = 8
 
 export interface SystemState {
   deviceInfo: {
@@ -25,6 +29,9 @@ export interface SystemState {
   sepolicy: { [part: string]: Sepolicy }
 
   systemServerClassPaths: string[]
+
+  // Package names of the APKs that the OS build installs, excluding overlays
+  apkPackageNames: string[]
 
   extraModules: string[]
 }
@@ -114,6 +121,22 @@ export async function collectSystemState(device: string, pathResolver: PathResol
   state.sysConfigs = await sysconfigs
   state.sepolicy = await sepolicy
   state.systemServerClassPaths = await systemServerClassPaths
+  state.apkPackageNames = await getApkPackageNames(state, pathResolver)
 
   return state
+}
+
+async function getApkPackageNames(state: SystemState, pathResolver: PathResolver) {
+  let aapt2 = await getHostBinPath('aapt2')
+  let sdkVersion = mapGet(mapGet(state.partitionProps, Partition.System), BUILD_VERSION_SDK_PROP)
+  let apks: string[] = []
+  for (let [part, relPaths] of Object.entries(state.partitionFiles)) {
+    for (let relPath of relPaths) {
+      if (relPath.endsWith('.apk') && !relPath.startsWith('overlay/')) {
+        apks.push(pathResolver.resolve(part as Partition, relPath))
+      }
+    }
+  }
+  let names = await Promise.all(apks.map(async apk => (await getBriefPackageInfo(aapt2, sdkVersion, apk)).packageName))
+  return Array.from(new Set(names)).sort()
 }

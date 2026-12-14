@@ -101,9 +101,14 @@ export async function enumerateFiles(
   excludedFiles: { [part: string]: string[] } | null,
   pathResolver: PathResolver,
   sdkVersion: string,
+  osApkPackageNames: string[] = [],
 ) {
   let unknownPaths: PartPath[] = []
   let excludedPackages = getExcludedPackages(config)
+  // Stock APKs of packages that the OS build already installs, possibly at a different path
+  for (let pkgName of osApkPackageNames) {
+    excludedPackages.add(pkgName)
+  }
   let apkPaths: string[] = []
 
   let aapt2 = await getHostBinPath('aapt2')
