@@ -1,10 +1,14 @@
 ## Initial setup 
 
-After downloading GrapheneOS source, run:
+adevtool expects to be checked out at `vendor/adevtool` of the OS tree, with arsclib at `tools/arsclib`. After
+syncing the OS source, run:
 ```bash
 yarn install --cwd vendor/adevtool
 source build/envsetup.sh
+export ADEVTOOL_RELEASE=<release config of the OS build>
 ```
+
+`ADEVTOOL_RELEASE` is used for the `lunch` of adevtool's own builds (host tools and state collection builds).
 
 ## Vendor module generation
 
@@ -55,7 +59,8 @@ git diff.
 
 build-id-to-tag index is currently used only by the `adevtool show-status` command.
 
-- Make a state collection OS build and use it to update `vendor/state/$DEVICE.json`.
+- Make a state collection OS build and use it to update `vendor/state/$DEVICE.json`. The targets it builds are defined
+in `build/tasks/adevtool-state-collection.mk`.
 This step can usually be skipped for security-patch-only (non-QPR) stock OS updates.
 ```bash
 adevtool collect-state -d $DEVICE
