@@ -130,6 +130,11 @@ export async function genProductMakefile(
   blocks.push(`# Stock kernel extracted from the factory image, selected with TARGET_LINUX_KERNEL_VERSION := stock
 TARGET_KERNEL_STOCK_DIR := ${path.join(dirs.out, KERNEL_DIR_RELATIVE_PATH)}`)
 
+  let vendorSpl = mapGet(mapGet(propResults.stockProps, Partition.Vendor), 'ro.vendor.build.security_patch')
+  blocks.push(`# The vendor binaries are stock: report their security patch level, which stays at the last stock
+# level once the device is out of support
+VENDOR_SECURITY_PATCH := ${vendorSpl}`)
+
   blocks.push(
     `$(call inherit-product, ${path.join(
       RELATIVE_ADEVTOOL_PATH,

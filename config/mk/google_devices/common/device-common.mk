@@ -3,9 +3,6 @@ AB_OTA_POSTINSTALL_CONFIG += \
 	POSTINSTALL_PATH_system=system/bin/otapreopt_script \
 	POSTINSTALL_OPTIONAL_system=true
 
-# Set Vendor SPL to match platform
-VENDOR_SECURITY_PATCH = $(PLATFORM_SECURITY_PATCH)
-
 # Set boot SPL
 BOOT_SECURITY_PATCH = $(PLATFORM_SECURITY_PATCH)
 
