@@ -1,6 +1,0 @@
-prebuilt_etc {
-    name: "init.laguna.grapheneos.rc",
-    src: "init.laguna.grapheneos.rc",
-    sub_dir: "init",
-    vendor: true,
-}

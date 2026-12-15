@@ -1,6 +1,0 @@
-prebuilt_etc {
-    name: "init.malibu.grapheneos.rc",
-    src: "init.malibu.grapheneos.rc",
-    sub_dir: "init",
-    vendor: true,
-}

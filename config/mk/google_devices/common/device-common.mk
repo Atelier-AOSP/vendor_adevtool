@@ -38,20 +38,3 @@ SIM_COUNT := 2
 # pKVM
 $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk)
 PRODUCT_BUILD_PVMFW_IMAGE := true
-
-PRODUCT_COPY_FILES += \
-      vendor/adevtool/config/mk/google_devices/common/init.pixel.grapheneos.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.pixel.grapheneos.rc
-
-ifneq ($(BOARD_WITHOUT_RADIO),true)
-    PRODUCT_PACKAGES += CarrierConfig2 GosTelephonyProviderOverlay GosTelephonyOverlay
-endif
-
-# lynx uses Qualcomm wlan.ko, and tangorpro uses synadhd.ko. This helper only
-# drives the Broadcom DHD induce_error iovar used by the other Pixel Wi-Fi drivers.
-ifeq ($(filter lynx tangorpro,$(TARGET_PRODUCT)),)
-    PRODUCT_PACKAGES_DEBUG += gos-dhdutil
-endif
-
-PRODUCT_PACKAGES += restrict-pixel-health-association
-
-PRODUCT_PRODUCT_PROPERTIES += persist.vendor.intelligence=off

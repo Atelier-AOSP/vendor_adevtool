@@ -1,13 +1,14 @@
 include build/make/target/board/BoardConfigMainlineCommon.mk
 include build/make/target/board/BoardConfigPixelCommon.mk
 
-TARGET_ARCH := arm64
-TARGET_ARCH_VARIANT := armv8-2a-dotprod
-TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_VARIANT := cortex-a76
+# Enable 64-bit for non-zygote.
+ZYGOTE_FORCE_64 := true
 
 # Force any prefer32 targets to be compiled as 64 bit.
 IGNORE_PREFER32_ON_DEVICE := true
+
+# Build the 32 bit targets
+include vendor/adevtool/config/mk/google_devices/common/BoardConfig-2nd-arch.mk
 
 include vendor/adevtool/config/mk/google_devices/common/BoardConfig-common-gs201-plus.mk
 
