@@ -34,3 +34,16 @@ endif
 ifneq ($(wildcard $(KERNEL_MODULE_DIR)/vendor_dlkm.modules.blocklist),)
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(KERNEL_MODULE_DIR)/vendor_dlkm.modules.blocklist
 endif
+
+# 16K page size developer option, for kernel directories with a 16kb subdirectory laid out by
+# adevtool's stock kernel extraction: the build makes vendor/boot_otas/boot_ota_{4k,16k}.zip
+TARGET_KERNEL_DIR_16K := $(TARGET_KERNEL_DIR)/16kb
+ifneq ($(wildcard $(TARGET_KERNEL_DIR_16K)/vendor_boot.modules),)
+BOARD_KERNEL_PATH_16K := $(TARGET_KERNEL_DIR_16K)/Image.lz4
+BOARD_PREBUILT_DTBOIMAGE_16KB := $(TARGET_KERNEL_DIR_16K)/dtbo.img
+BOARD_16K_OTA_USE_INCREMENTAL := true
+BOARD_16K_OTA_MOVE_VENDOR := true
+BOARD_KERNEL_MODULES_16K := $(addprefix $(TARGET_KERNEL_DIR_16K)/,$(file < $(TARGET_KERNEL_DIR_16K)/vendor_boot.modules))
+BOARD_KERNEL_MODULES_LOAD_16K := $(file < $(TARGET_KERNEL_DIR_16K)/vendor_boot.modules.load)
+BOARD_VENDOR_KERNEL_MODULES_2ND_STAGE_16KB_MODE := $(file < $(TARGET_KERNEL_DIR_16K)/vendor_dlkm.16k-mode.modules.load)
+endif

@@ -42,8 +42,16 @@ PRODUCT_COPY_FILES += \
     $(TARGET_KERNEL_DIR)/Image.lz4:kernel
 endif
 
+# Also installs the 16K kernel's configs from 16kb/ to vendor_dlkm/etc/16kb
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,init.insmod.*.cfg,$(TARGET_KERNEL_DIR),$(TARGET_COPY_OUT_VENDOR_DLKM)/etc)
+
+# 16K page size developer option, see BoardConfig-kernel.mk
+ifneq ($(wildcard $(TARGET_KERNEL_DIR)/16kb/vendor_boot.modules),)
+PRODUCT_16K_DEVELOPER_OPTION := true
+PRODUCT_COPY_FILES += \
+    $(TARGET_KERNEL_DIR)/16kb/vendor_dlkm.16k-mode.modules.load:$(TARGET_COPY_OUT_VENDOR_DLKM)/lib/modules/16k-mode/modules.load
+endif
 
 # For creating dtbo image
 PRODUCT_HOST_PACKAGES += \

@@ -163,7 +163,7 @@ filters:
       - system_ext/apex/com.android.hardware.biometrics.fingerprint.virtual.apex
       - system_ext/apex/com.google.android.compos.apex
       # 16K page size developer option OTAs: signed with Google's OTA key and made against the stock
-      # boot image.
+      # boot image. The build makes its own with PRODUCT_16K_DEVELOPER_OPTION.
       - vendor/boot_otas/boot_ota_16k.zip
       - vendor/boot_otas/boot_ota_4k.zip
       - vendor_boot/bootconfig

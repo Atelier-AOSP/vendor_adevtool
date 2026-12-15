@@ -243,9 +243,8 @@ async function unpackFactoryImage(factoryImagePath: string, image: DeviceImage, 
   }
 }
 
-async function unpackOtaImage(image: DeviceImage, out: string) {
-  let otaPath = image.getPath()
-
+// Returns the offset of payload.bin, which is stored uncompressed, in an OTA package
+export async function getPayloadBinOffset(otaPath: string) {
   let otaZip = await yauzl.open(otaPath)
 
   let payloadBinOffset: number | null = null
@@ -269,6 +268,12 @@ async function unpackOtaImage(image: DeviceImage, out: string) {
   if (payloadBinOffset === null) {
     throw new Error('payloadBinOffset is null')
   }
+  return payloadBinOffset
+}
+
+async function unpackOtaImage(image: DeviceImage, out: string) {
+  let otaPath = image.getPath()
+  let payloadBinOffset = await getPayloadBinOffset(otaPath)
 
   await spawnAsync(
     await getHostBinPath('ota_extractor'),
@@ -476,7 +481,8 @@ async function unpackFsImage(fsImagePath: string, baseDestinationDir: string) {
 
   if (UNPACKABLE_BOOT_PARTITIONS.has(fsImageBaseName)) {
     await unpackBootImage(fsImagePath, destinationDir)
-    return true
+    // boot.img is the source image of the stock incremental 16K page size boot OTA
+    return fsImageBaseName !== 'boot'
   }
 
   let fsType = await dumpFsImage(fsImagePath, destinationDir)
