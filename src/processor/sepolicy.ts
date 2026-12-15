@@ -1,6 +1,8 @@
 import assert from 'assert'
 import { promises as fs } from 'fs'
+import os from 'os'
 import path from 'path'
+import asyncPool from 'tiny-async-pool'
 import util from 'util'
 import { VendorDirectories } from '../blobs/build'
 import { DeviceConfig, getExcludedPackagesMinusBasePackages, Sepolicy } from '../config/device'
@@ -12,7 +14,7 @@ import { maybeStat, mkdirAndWriteFile, readFile } from '../util/fs'
 import { log } from '../util/log'
 import { parseLines } from '../util/parse'
 import { EXT_SYS_PARTITIONS, Partition, PathResolver, REGULAR_SYS_PARTITIONS } from '../util/partitions'
-import { spawnAsync, spawnAsyncStdin } from '../util/process'
+import { spawnAsync } from '../util/process'
 import { getRootChildren, processXml, ProcessXmlCmd, stringifyXml } from '../util/xml'
 import { ApkProcessorResult } from './apk-processor'
 
@@ -590,11 +592,32 @@ async function disassemblePolicy(pathResolver: PathResolver) {
 }
 
 async function disassemblePolicyFile(filePath: string) {
-  // return (await spawnAsync(await getHostBinPath('dispol'), ['-a', 'A1F', filePath]))
-  return (await spawnAsync(await getHostBinPath('dispol'), ['-a', '1F', filePath]))
-    .split('\n')
-    .filter(l => l !== '' && l !== 'filename_trans rules:')
-    .map(l => l.trim())
+  let lines = (await spawnAsync(await getHostBinPath('dispol'), ['-a', '1F', filePath])).split('\n')
+  let res: string[] = []
+  let inFilenameTrans = false
+  for (let line of lines) {
+    if (line === 'filename_trans rules:') {
+      inFilenameTrans = true
+      continue
+    }
+    line = line.trim()
+    if (line === '') {
+      continue
+    }
+    if (inFilenameTrans) {
+      // Stock dispol prints filename transitions as "src tgt :class otype name". Turn them into
+      // type_transition statements, which is what GrapheneOS' patched dispol prints.
+      let nameIdx = line.lastIndexOf(' ')
+      assert(nameIdx > 0, line)
+      let name = line.substring(nameIdx + 1)
+      if (name.startsWith('[')) {
+        name = `"${name}"`
+      }
+      line = `type_transition ${line.substring(0, nameIdx)} ${name};`
+    }
+    res.push(line)
+  }
+  return res
 }
 
 async function parseContexts(filePath: string) {
@@ -602,19 +625,39 @@ async function parseContexts(filePath: string) {
   return Array.from(parseLines(file)).map(line => line.replaceAll(/\s+/g, ' '))
 }
 
+// Returns the SHA-256 digest of the signer certificate of each APK. GrapheneOS uses its own batch
+// "apksigner print-certs" command for this, stock apksigner verifies one APK per invocation.
 export async function getCertDigests(apkPaths: string[], sdkVersion: string) {
-  let stdout = await spawnAsyncStdin(
-    await getHostBinPath('apksigner'),
-    ['print-certs', '--min-sdk-version', sdkVersion, '--max-sdk-version', sdkVersion],
-    Buffer.from(apkPaths.join('\n'), 'utf-8'),
-  )
-  let res = stdout.split('\n')
-  assert(res.length === apkPaths.length)
-
+  let apksigner = await getHostBinPath('apksigner')
   let map = new Map<string, string>()
-  for (let i = 0; i < apkPaths.length; ++i) {
-    map.set(apkPaths[i], res[i])
-  }
+  let sdk = parseInt(sdkVersion)
+  // e.g. "V3.0 Signer: certificate SHA-256 digest: <hex>", "V2 Signer #1: certificate SHA-256 digest: <hex>",
+  // "Signer #1 certificate SHA-256 digest: <hex>" or, with key rotation,
+  // "V3.1 Signer: (minSdkVersion=33, maxSdkVersion=2147483647) certificate SHA-256 digest: <hex>".
+  // "Source Stamp Signer" lines are not APK signers and are skipped.
+  let digestRe =
+    /^(?:V[\d.]+ )?Signer(?: #\d+)?:?(?: \(minSdkVersion=(\d+), maxSdkVersion=(\d+)\))? certificate SHA-256 digest: ([0-9a-f]{64})$/gm
+  await Array.fromAsync(
+    asyncPool(os.availableParallelism(), Array.from(new Set(apkPaths)), async apkPath => {
+      let stdout = await spawnAsync(
+        apksigner,
+        ['verify', '--print-certs', '--min-sdk-version', sdkVersion, '--max-sdk-version', sdkVersion, apkPath],
+        line => line.startsWith('WARNING: '),
+      )
+      // Keep the signers that apply to the checked SDK version, like ApkVerifier.Result.getSignerCertificates()
+      let digests = new Set(
+        Array.from(stdout.matchAll(digestRe))
+          .filter(([, min, max]) => min === undefined || (parseInt(min) <= sdk && sdk <= parseInt(max)))
+          .map(m => m[3]),
+      )
+      if (digests.size === 0) {
+        throw new Error(`no signer certificate in ${apkPath}`)
+      }
+      // An APK with multiple signers (e.g. VZWAPNLib) never matches a single platform or releasekey
+      // certificate, so it is kept presigned. GrapheneOS rejects such APKs.
+      map.set(apkPath, Array.from(digests).sort().join(','))
+    }),
+  )
   return map
 }
 
