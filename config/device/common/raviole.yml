@@ -4,8 +4,6 @@ includes:
 
 device:
   build_id: CP3A.261005.002.A2
-  platform_security_patch_level_override: 2026-11-01
-  reconcile_framework_res_ids: true
 
 filters:
   file_exclusions:

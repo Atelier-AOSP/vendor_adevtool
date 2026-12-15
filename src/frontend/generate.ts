@@ -1,12 +1,10 @@
-import assert from 'assert'
 import { promises as fs } from 'fs'
 import path from 'path'
 
-import { GENERATE_RELEASE_ENV_FILE_NAME, VendorDirectories } from '../blobs/build'
+import { VendorDirectories } from '../blobs/build'
 import { ApkSigningMode, BlobEntry, blobNeedsSoong } from '../blobs/entry'
 import { listPart, PartPath, PseudoPath } from '../blobs/file-list'
-import { generateImsCarrierConfig } from '../blobs/ims-carrier-config'
-import { BASEBAND_VERSION_PROP, BOOTLOADER_VERSION_PROP, loadPartitionProps, PartitionProps } from '../blobs/props'
+import { loadPartitionProps, PartitionProps } from '../blobs/props'
 import {
   blobToFileCopy,
   BuildSystemPackages,
@@ -24,7 +22,7 @@ import {
   symlinkToSoongModule,
   TYPE_SHARED_LIBRARY,
 } from '../build/soong'
-import { DeviceConfig, GenerateReleaseEnvValue, getExcludedPackages } from '../config/device'
+import { DeviceConfig, getExcludedPackages } from '../config/device'
 import { Filters, filterValue } from '../config/filters'
 import { getHostBinPath } from '../config/paths'
 import { parseSystemState, SystemState } from '../config/system-state'
@@ -394,7 +392,6 @@ export async function generateBuildFiles(
   let copyFiles: string[] = []
   let symlinkModules = new Map<string, SoongModule>()
   let namedModules = new Map<string, SoongModule>()
-  let apexNames = new Set<string>()
 
   // Conflict resolution: all candidate modules with the same name, plus counters
   let conflictModules = new Map<string, SoongModule[]>()
@@ -412,11 +409,6 @@ export async function generateBuildFiles(
     for (let entry of entries) {
       let relPath = entry.partPath.relPath
       if (!relPath.endsWith('.so')) {
-        if (relPath.endsWith('.apex')) {
-          let apexName = path.basename(entry.partPath.relPath)
-          assert(!apexNames.has(apexName), apexName)
-          apexNames.add(apexName)
-        }
         continue
       }
 
@@ -534,10 +526,6 @@ export async function generateBuildFiles(
   }
 
   let writes: Promise<void>[] = []
-  if (config.device.import_ims_carrier_configs) {
-    writes.push(generateImsCarrierConfig(pathResolver, dirs.out))
-  }
-
   writes.push(
     fs.writeFile(
       path.join(dirs.out, 'Android.bp'),
@@ -559,9 +547,6 @@ export async function generateBuildFiles(
   }
 
   writes.push(genModulesMakefile(config, fwPaths, dirs))
-  if (fwPaths !== null) {
-    writes.push(writeGenerateReleaseEnv(config, dirs, propResults, Array.from(apexNames)))
-  }
   writes.push(genBoardMakefile(config, sepolicyDirs, propResults, fwPaths, dirs, pathResolver, customState === null))
 
   writes.push(
@@ -579,63 +564,4 @@ export async function generateBuildFiles(
   )
 
   await Promise.all(writes)
-}
-
-export async function writeEnvsetupCommands(config: DeviceConfig, dirs: VendorDirectories) {
-  let vars = new Map<string, string | undefined>()
-  let product = config.device.name
-
-  vars.set(`BUILD_ID_${product}`, config.device.build_id)
-  vars.set(`PLATFORM_SECURITY_PATCH_${product}`, config.device.platform_security_patch_level_override)
-
-  let cmds: string[] = []
-
-  for (let [k, v] of vars.entries()) {
-    if (v === undefined) {
-      cmds.push(`unset ${k}`)
-    } else {
-      cmds.push(`export ${k}="${v}"`)
-    }
-  }
-  cmds.push('')
-
-  await fs.writeFile(path.join(dirs.out, 'cmds-for-envsetup.sh'), cmds.join('\n'))
-}
-
-export async function writeGenerateReleaseEnv(
-  config: DeviceConfig,
-  dirs: VendorDirectories,
-  propResults: PropResults,
-  stockApexes: string[],
-) {
-  let stockProps = propResults.stockProps
-  let env = new Map<string, GenerateReleaseEnvValue>(Object.entries(config.generate_release_env))
-
-  let vendorProps = mapGet(stockProps, Partition.Vendor)
-  env.set('BOOTLOADER', mapGet(vendorProps, BOOTLOADER_VERSION_PROP).toLowerCase())
-  let basebandVersion = vendorProps.get(BASEBAND_VERSION_PROP)
-  if (basebandVersion !== undefined) {
-    env.set('RADIO', basebandVersion.toLowerCase())
-  }
-
-  // Stock OS APEXes are signed with the same keys as APEXes that are built from source
-  for (let apex of stockApexes) {
-    assert(/^[A-Za-z0-9_.-]+\.apex$/.test(apex), apex)
-  }
-  env.set('STOCK_APEXES', stockApexes.toSorted().join(' '))
-
-  let cmds: string[] = []
-
-  for (let name of Array.from(env.keys()).sort()) {
-    let value = env.get(name)
-    if (value === null) {
-      cmds.push(`unset ${name}`)
-    } else {
-      let quoted = "'" + String(value).replaceAll("'", "'\\''") + "'"
-      cmds.push(`export ${name}=${quoted}`)
-    }
-  }
-  cmds.push('')
-
-  await fs.writeFile(path.join(dirs.out, GENERATE_RELEASE_ENV_FILE_NAME), cmds.join('\n'))
 }

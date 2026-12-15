@@ -1,10 +1,9 @@
 import assert from 'assert'
 import { promises as fs } from 'fs'
 import path, { basename } from 'path'
-import { GENERATE_RELEASE_ENV_FILE_NAME, getVersionCheckFilePath, VendorDirectories } from '../blobs/build'
+import { getVersionCheckFilePath, VendorDirectories } from '../blobs/build'
 import { BlobEntry } from '../blobs/entry'
 import { PartPath } from '../blobs/file-list'
-import { IMS_CARRIER_CONFIG_MODULE } from '../blobs/ims-carrier-config'
 import { KERNEL_DIR_RELATIVE_PATH } from '../blobs/kernel'
 import { getPartitionMakefileLines } from '../blobs/partition-images'
 import { DeviceConfig } from '../config/device'
@@ -128,17 +127,8 @@ export async function genProductMakefile(
 
   blocks.push(`include ${getVersionCheckFilePath(dirs)}`)
 
-  let buildId = config.device.build_id
-  blocks.push(`ifneq ($(BUILD_ID),${buildId})
-  $(error BUILD_ID: expected ${buildId}, got $(BUILD_ID))
-endif`)
-
-  let splOverride = config.device.platform_security_patch_level_override
-  if (splOverride !== undefined) {
-    blocks.push(`ifneq ($(PLATFORM_SECURITY_PATCH),${splOverride})
-  $(error PLATFORM_SECURITY_PATCH: expected ${splOverride}, got $(PLATFORM_SECURITY_PATCH))
-endif`)
-  }
+  blocks.push(`# Stock kernel extracted from the factory image, selected with TARGET_LINUX_KERNEL_VERSION := stock
+TARGET_KERNEL_STOCK_DIR := ${path.join(dirs.out, KERNEL_DIR_RELATIVE_PATH)}`)
 
   blocks.push(
     `$(call inherit-product, ${path.join(
@@ -156,12 +146,6 @@ endif`)
   }
 
   blocks.push('PRODUCT_SOONG_NAMESPACES += ' + dirs.out)
-  if (config.device.import_ims_carrier_configs) {
-    blocks.push(
-      `$(call soong_config_set,imsstack_namespace,use_carrier_config_ext,true)
-$(call soong_config_set,imsstack_namespace,device_carrier_config,//${dirs.out}:${IMS_CARRIER_CONFIG_MODULE})`,
-    )
-  }
 
   let productProps = mapGet(propResults.stockProps, Partition.Product)
 
@@ -175,16 +159,6 @@ PRODUCT_DEVICE := ${productName}
 PRODUCT_MODEL := ${mapGet(productProps, 'ro.product.product.model')}
 PRODUCT_BRAND := ${mapGet(productProps, 'ro.product.product.brand')}
 PRODUCT_MANUFACTURER := ${mapGet(productProps, 'ro.product.product.manufacturer')}`)
-
-  const displaySize = config.device.outer_display_size ?? config.device.stable_display_size
-  if (displaySize !== undefined) {
-    const canvasSize = Math.min(displaySize.width, displaySize.height)
-    blocks.push(`$(call soong_config_set,bootanimation_zip,canvas_size,${canvasSize})`)
-  }
-
-  if (customState !== null) {
-    blocks.push(`$(call soong_config_set,framework_res,stable_ids,${getFrameworkResStableIdsPath(dirs)})`)
-  }
 
   let propConfigs: string[] = []
 
@@ -377,11 +351,6 @@ PRODUCT_MANUFACTURER := ${mapGet(productProps, 'ro.product.product.manufacturer'
     await Promise.all(writes)
   }
 
-  blocks.push(`USE_STOCK_KERNEL ?= false
-ifeq ($(USE_STOCK_KERNEL),true)
-  TARGET_KERNEL_DIR := ${path.join(dirs.out, KERNEL_DIR_RELATIVE_PATH)}
-endif`)
-
   for (let group of packages) {
     addContBlock(blocks, '# ' + group.type + '\nPRODUCT_PACKAGES', group.names)
   }
@@ -509,10 +478,7 @@ export async function genBoardMakefile(
     let androidInfo = generateAndroidInfo(config.device.name, propResults.stockProps)
     let androidInfoPath = path.join(dirs.firmware, 'android-info.txt')
     await fs.writeFile(androidInfoPath, androidInfo)
-    addBlock(blocks, [
-      makeKvLine('TARGET_BOARD_INFO_FILE', androidInfoPath),
-      makeKvLine('TARGET_GENERATE_RELEASE_ENV_FILE', path.join(dirs.out, GENERATE_RELEASE_ENV_FILE_NAME)),
-    ])
+    addBlock(blocks, [makeKvLine('TARGET_BOARD_INFO_FILE', androidInfoPath)])
     blocks.push(`# firmware images that are added to the RADIO/ directory of the target files package
 TARGET_RADIO_FILES := \\
     ${fwPaths.toSorted().join(CONT_SEPARATOR)}`)
@@ -550,8 +516,4 @@ export async function genProductsMakefile(productName: string, dirs: VendorDirec
 
 function makeKvLine(k: string, v: string) {
   return `${k} := ${v}`
-}
-
-export function getFrameworkResStableIdsPath(dirs: VendorDirectories) {
-  return path.join(dirs.out, 'framework-res-stable-ids.txt')
 }

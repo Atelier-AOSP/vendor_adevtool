@@ -3,10 +3,3 @@ includes:
 
 device:
   platform: malibu
-  import_ims_carrier_configs: true
-
-generate_release_env:
-  AVB_ALGORITHM: MLDSA65
-  FASTBOOT_MAX_DOWNLOAD_SIZE: '0x20000000'
-  GSCFIRMWARESRC: epic # Titan M3 codename
-  OTA_ARGS: --disable_ublk

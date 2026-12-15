@@ -4,7 +4,7 @@ import assert from 'assert'
 import { ApkSigningMode, BlobEntry } from '../blobs/entry'
 import { PartPath } from '../blobs/file-list'
 import { DeviceConfig } from '../config/device'
-import { assertDefined, objGet } from '../util/data'
+import { assertDefined } from '../util/data'
 import { SOONG_HEADER } from '../util/headers'
 import { Partition } from '../util/partitions'
 
@@ -348,10 +348,7 @@ export function blobToSoongModule(
       }
     }
     if (entry.partPath.relPath.startsWith('priv-app/')) {
-      let res = objGet(config.package_inclusions, apkInfo.packageName)
-      if (res.flags?.includes('include_as_untrusted_app') !== true) {
-        apkModule.privileged = true
-      }
+      apkModule.privileged = true
     }
     moduleSpecific = apkModule
   } else if (ext == '.jar') {

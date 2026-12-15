@@ -10,7 +10,7 @@ import { BlobEntry } from '../blobs/entry'
 import { PseudoPath } from '../blobs/file-list'
 import { copyKernel } from '../blobs/kernel'
 import { processOverlays } from '../blobs/overlays2'
-import { BuildSystemPackages, getFrameworkResStableIdsPath } from '../build/make'
+import { BuildSystemPackages } from '../build/make'
 import {
   DEVICE_CONFIGS_FLAG_WITH_BUILD_ID,
   DeviceBuildId,
@@ -18,13 +18,7 @@ import {
   getDeviceBuildId,
   loadDeviceConfigs2,
 } from '../config/device'
-import {
-  COLLECTED_SYSTEM_STATE_DIR,
-  getHostBinPath,
-  OS_CHECKOUT_DIR,
-  VENDOR_MODULE_SKELS_DIR,
-  VENDOR_MODULE_SPECS_DIR,
-} from '../config/paths'
+import { COLLECTED_SYSTEM_STATE_DIR, VENDOR_MODULE_SKELS_DIR, VENDOR_MODULE_SPECS_DIR } from '../config/paths'
 import { forEachDevice } from '../frontend/devices'
 import {
   enumerateFiles,
@@ -34,17 +28,15 @@ import {
   loadCustomState,
   processProps,
   updatePresigned,
-  writeEnvsetupCommands,
 } from '../frontend/generate'
 import { writeReadme } from '../frontend/readme'
 import { deleteUnpackedDeviceImages, DeviceImages, prepareDeviceImages } from '../frontend/source'
 import { BuildIndex, ImageType, loadBuildIndex } from '../images/build-index'
-import { APK_PARSER_CONFIG_DIR_NAME, processApks } from '../processor/apk-processor'
+import { processApks } from '../processor/apk-processor'
 import { processSystemServerClassPaths } from '../processor/classpath'
 import { processSepolicy } from '../processor/sepolicy'
 import { processSysconfig } from '../processor/sysconfig'
 import { processVintf } from '../processor/vintf'
-import { dumpResourceIds } from '../util/aapt2'
 import { gitDiff } from '../util/cli'
 import { mapGet } from '../util/data'
 import {
@@ -57,7 +49,7 @@ import {
 } from '../util/file-tree-spec'
 import { exists } from '../util/fs'
 import { log } from '../util/log'
-import { Partition, PathResolver } from '../util/partitions'
+import { PathResolver } from '../util/partitions'
 
 async function doDevice(
   dirs: VendorDirectories,
@@ -67,16 +59,6 @@ async function doDevice(
   verbose: boolean,
 ) {
   let kernelCopy = copyKernel(pathResolver, dirs)
-
-  // framework-res is built with --stable-ids to make its resource IDs match the stock OS ones
-  let frameworkResStableIds = dumpResourceIds(
-    await getHostBinPath('aapt2'),
-    pathResolver.resolve(Partition.System, 'framework/framework-res.apk'),
-    getFrameworkResStableIdsPath(dirs),
-    config.device.reconcile_framework_res_ids
-      ? path.join(OS_CHECKOUT_DIR, 'frameworks/base/core/res/res/values/public-final.xml')
-      : undefined,
-  )
 
   // customSrc can point to a (directory containing) system state JSON
   let customState = await loadCustomState(config, customSrc)
@@ -100,7 +82,7 @@ async function doDevice(
   )
   assert(enumerateFilesRes !== null)
 
-  let apkProcessorResult = processApks(config, enumerateFilesRes.apkInfos, sdkVersion, pathResolver, customState, dirs)
+  let apkProcessorResult = processApks(config, enumerateFilesRes.apkInfos, sdkVersion, pathResolver, customState)
 
   // After this point, we only need entry objects
   let entries = Array.from(namedEntries.values())
@@ -136,7 +118,6 @@ async function doDevice(
   let buildPkgs: BuildSystemPackages[] = [
     { type: 'AOSP overrides for missing proprietary files', names: customState.extraModules },
     { type: 'sysconfig', names: await sysconfigModules },
-    { type: 'APK parser config', names: [(await apkProcessorResult).parserConfigModuleName] },
     { type: 'generated overlays', names: await overlayPkgs },
   ]
 
@@ -157,12 +138,7 @@ async function doDevice(
     customState,
   )
 
-  await Promise.all([
-    writeEnvsetupCommands(config, dirs),
-    writeReadme(config, dirs, propResults),
-    kernelCopy,
-    frameworkResStableIds,
-  ])
+  await Promise.all([writeReadme(config, dirs, propResults), apkProcessorResult, kernelCopy])
 }
 
 export default class GenerateFull extends Command {
@@ -366,7 +342,6 @@ async function writeVendorFileTreeSpec(dirs: VendorDirectories, config: DeviceCo
 
 // see readme in vendor-skels/ dir
 async function copyVendorSkel(skelDir: string, dirs: VendorDirectories) {
-  let apkParserConfigDir = path.join(dirs.out, APK_PARSER_CONFIG_DIR_NAME)
   let copyOptions = {
     errorOnExist: true,
     force: false,
@@ -404,9 +379,6 @@ async function copyVendorSkel(skelDir: string, dirs: VendorDirectories) {
             return false
           }
         }
-      }
-      if (source.startsWith(apkParserConfigDir)) {
-        return false
       }
       return true
     },

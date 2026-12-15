@@ -1,7 +1,6 @@
-import { Command, Flags } from '@oclif/core'
+import { Command } from '@oclif/core'
 import chalk from 'chalk'
 
-import assert from 'assert'
 import { DEVICE_CONFIGS_FLAG, DeviceConfig, getDeviceNames, loadDeviceConfigs } from '../config/device'
 import { BuildIndex, ImageType, loadBuildIndex } from '../images/build-index'
 import { DeviceImage } from '../images/device-image'
@@ -11,7 +10,6 @@ import { loadBuildIdToTagMap } from './update-aosp-tag-index'
 
 export default class ShowStatus extends Command {
   static flags = {
-    printAvbAlgorithm: Flags.boolean({}),
     ...DEVICE_CONFIGS_FLAG,
   }
 
@@ -19,18 +17,8 @@ export default class ShowStatus extends Command {
     let { flags } = await this.parse(ShowStatus)
     let configs = await loadDeviceConfigs(flags.devices)
 
-    if (flags.printAvbAlgorithm) {
-      assert(configs.length === 1)
-      let avbAlgorithm = configs[0].generate_release_env['AVB_ALGORITHM']
-      assert(typeof avbAlgorithm === 'string')
-      log(avbAlgorithm)
-      return
-    }
-
     let buildIdMap = new Map<string, DeviceConfig[]>()
     let backportBuildIdMap = new Map<string, DeviceConfig[]>()
-    // platform security patch levels
-    let psplMap = new Map<string, DeviceConfig[]>()
     let buildIndex = await loadBuildIndex()
     let mainImageStatus = new ImageStatus(buildIndex)
     let backportImageStatus = new ImageStatus(buildIndex)
@@ -43,7 +31,6 @@ export default class ShowStatus extends Command {
         updateMultiMap(backportBuildIdMap, backportBuildId, config)
         await backportImageStatus.update(config, backportBuildId)
       }
-      updateMultiMap(psplMap, config.device.platform_security_patch_level_override, config)
     }
 
     let buildIdToTag = await loadBuildIdToTagMap()
@@ -57,13 +44,6 @@ export default class ShowStatus extends Command {
       this.log(chalk.bold('\nBackports:'))
       for (let [buildId, configs] of backportBuildIdMap.entries()) {
         this.log(`${buildIdToTag?.get(buildId) ?? '[no tag]'} | ${buildId}: ` + getDeviceNames(configs))
-      }
-    }
-
-    if (psplMap.size > 0) {
-      this.log(chalk.bold('\nPlatform security patch level:'))
-      for (let [spl, configs] of psplMap.entries()) {
-        this.log((spl === undefined ? 'default' : spl) + ': ' + getDeviceNames(configs))
       }
     }
 

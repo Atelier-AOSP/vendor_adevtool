@@ -4,6 +4,7 @@ import path from 'path'
 
 import os from 'os'
 import { createVendorDirs, writeVersionCheckFile } from '../blobs/build'
+import { copyKernel } from '../blobs/kernel'
 import { findOverrideModules } from '../build/overrides'
 import { minimizeModules, parseModuleInfo, TargetModuleInfo } from '../build/soong-info'
 import {
@@ -16,12 +17,7 @@ import {
 import { ADEVTOOL_DIR, COLLECTED_SYSTEM_STATE_DIR } from '../config/paths'
 import { collectSystemState, parseAllimagesFileList, serializeSystemState } from '../config/system-state'
 import { forEachDevice } from '../frontend/devices'
-import {
-  enumerateFilesForCollectState,
-  generateBuildFiles,
-  processProps,
-  writeEnvsetupCommands,
-} from '../frontend/generate'
+import { enumerateFilesForCollectState, generateBuildFiles, processProps } from '../frontend/generate'
 import { DeviceImages, prepareFactoryImages } from '../frontend/source'
 import { loadBuildIndex } from '../images/build-index'
 import { assertDefined, mapGet } from '../util/data'
@@ -276,12 +272,14 @@ async function generatePrep(config: DeviceConfig, deviceImages: DeviceImages) {
 
   let dirs = await createVendorDirs(config.device.vendor, config.device.name)
 
+  // the stock kernel can be selected for the state collection build too
+  await copyKernel(pathResolver, dirs)
+
   let propResults = await processProps(config, null, pathResolver, true)
   delete propResults.missingProps
 
   await generateBuildFiles(config, dirs, [], [], propResults, [], null, null, null, pathResolver, null)
 
-  await writeEnvsetupCommands(config, dirs)
   await writeVersionCheckFile(config, dirs)
 
   log('generated prep vendor module at ' + dirs.out)

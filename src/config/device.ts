@@ -22,11 +22,6 @@ export enum FsType {
   EROFS = 'erofs',
 }
 
-export interface DisplaySize {
-  width: number
-  height: number
-}
-
 // A carrier_info row in the Pixel modem's vendor/firmware/carrierconfig/cfg.db.
 // These fields use the Pixel-specific database schema, not Android CarrierConfig.
 export interface PixelModemCarrierInfoOverride {
@@ -55,15 +50,6 @@ export interface DeviceConfig {
     backport_radio_firmware: boolean
     prev_build_id: string
     has_cellular: boolean
-    import_ims_carrier_configs: boolean
-    // ignored when undefined
-    platform_security_patch_level_override?: string
-    reconcile_framework_res_ids?: boolean
-    odm_skus: string[]
-    // stable_display_size is the value returned by DisplayManager.getStableDisplaySize(). For
-    // foldables, use the unfolded/stable display size here.
-    stable_display_size?: DisplaySize
-    outer_display_size?: DisplaySize
   }
 
   platform: {
@@ -111,8 +97,7 @@ export interface DeviceConfig {
   replacement_module_inclusions: string[]
 
   package_inclusions: { [pkgName: string]: PackageInclusionConfig }
-  // Packages that are excluded from the system image, but are allowed to be installed manually.
-  // Certificate digest will be checked agains the system image version before installation.
+  // Packages that are excluded from the vendor module, in addition to package_exclusions.
   installable_packages: string[]
 
   backport_dirs: { [part: string]: string[] }
@@ -125,18 +110,11 @@ export interface DeviceConfig {
   // Additional AOSP packages to include in PRODUCT_PACKAGES.
   extra_packages: string[]
 
-  // Variables for script/generate-release.sh and script/generate-delta.sh.
-  // Value of null unsets the variable that was set by an included config.
-  // Variables in AUTO_GENERATE_RELEASE_ENV_VARS are set automatically.
-  generate_release_env: { [name: string]: GenerateReleaseEnvValue }
-
   apk_map: { [apk_path: string]: ApkMapping }
   apex_map: { [apex_path: string]: ApexMapping }
   unique_base_apks: string[]
   unique_base_apexes: string[]
 }
-
-export type GenerateReleaseEnvValue = string | boolean | null
 
 export interface ApkMapping {
   stock_os_path: string
@@ -185,7 +163,6 @@ interface SyntheticOverlaySpec {
 
 export interface PackageInclusionConfig {
   max_known_version?: string
-  flags?: string[]
   include_uses_permissions?: string[]
   pregrantable_permissions?: string[]
   remove_permissions?: string[]
@@ -235,8 +212,6 @@ const DEFAULT_CONFIG_BASE = {
     is_beta_backport_build_id: false,
     backport_bootloader_firmware: false,
     backport_radio_firmware: false,
-    import_ims_carrier_configs: false,
-    odm_skus: [],
   },
   platform: {
     namespaces: [],
@@ -285,8 +260,6 @@ const DEFAULT_CONFIG_BASE = {
   pixel_modem_carrier_info_overrides: [],
 
   extra_packages: [],
-
-  generate_release_env: {},
 
   apk_map: {},
   apex_map: {},
@@ -384,25 +357,10 @@ export async function loadDeviceConfigs(strings: string[], buildIdOverride?: str
         `${key}: backport_dirs.product includes etc/CarrierSettings but device.backport_build_id is missing`,
       )
     }
-    checkGenerateReleaseEnv(config)
     map.set(key, config)
   }
 
   return Array.from(map.values())
-}
-
-const AUTO_GENERATE_RELEASE_ENV_VARS = new Set(['BOOTLOADER', 'RADIO', 'STOCK_APEXES'])
-
-function checkGenerateReleaseEnv(config: DeviceConfig) {
-  for (let [name, value] of Object.entries(config.generate_release_env)) {
-    assert(/^[A-Za-z_][A-Za-z0-9_]*$/.test(name), name)
-    assert(!AUTO_GENERATE_RELEASE_ENV_VARS.has(name), name)
-    assert(
-      value === null || typeof value === 'string' || typeof value === 'boolean',
-      `expected string, boolean or null value, got ${JSON.stringify(value)}` +
-        (typeof value === 'number' ? ' (numbers have to be quoted)' : ''),
-    )
-  }
 }
 
 async function loadAndMergeDeviceConfig(configPath: string) {
